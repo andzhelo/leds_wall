@@ -84,6 +84,28 @@ with brightness and speed sliders and a field for the scrolling text;
 `GET /api/state` and `POST /api/set` are there if you'd rather drive it from a
 script or a home-automation box.
 
+### `xmas.py` — Christmas tree, snow and Santa  🎄
+
+![Eight frames of the Christmas scene: a lit tree, falling snow, and Santa's sleigh winding up it](docs/xmas.png)
+
+A tall, narrow wall is the right shape for a tree, so it gets nearly all 120
+rows: a pulsing star, five tiers of branches, and a garland that cycles through
+four patterns (twinkle, chase, one colour at a time, breathe). Snow falls in two
+depth layers and slowly piles up on the ground.
+
+Every 45 seconds Santa flies through. A sleigh train is long and horizontal and
+the wall is 30 pixels wide, so he doesn't cross the screen — he winds *up the
+tree*, passing in front of the branches one way and behind them on the way back.
+
+```bash
+python3 xmas.py
+python3 xmas.py --santa-every 30 --bri 0.8
+python3 xmas.py --no-santa                  # tree and snow only
+python3 xmas.py --preview xmas.png          # no wall needed: writes a contact sheet
+```
+
+Needs only `numpy` — no camera, no gamepad. On the Pi: `sudo systemctl start led@xmas`.
+
 ---
 
 ## 2. The camera: an eye and a mirror
