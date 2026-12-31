@@ -28,6 +28,7 @@ import argparse
 import json
 import os
 import re
+import socket
 import subprocess
 import sys
 import threading
@@ -505,8 +506,19 @@ class Handler(BaseHTTPRequestHandler):
         except (RuntimeError, OSError, subprocess.SubprocessError) as e:
             self._send(500, {"error": str(e)})
 
-    def log_message(self, *a):
-        pass
+    def log_message(self, fmt, *a):
+        # journal shows who opened the page and what they tapped; skip the 2.5 s poll
+        if "/api/state" not in (a[0] if a else ""):
+            print(self.client_address[0], fmt % a, flush=True)
+
+
+class Server(ThreadingHTTPServer):
+    """Listen on IPv4 and IPv6: mirror-pi.local resolves to both, and phones try IPv6 first."""
+    address_family = socket.AF_INET6
+
+    def server_bind(self):
+        self.socket.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 0)
+        super().server_bind()
 
 
 def main():
@@ -520,8 +532,8 @@ def main():
         launch(args.launch)
     if args.fake:
         BACKEND = Fake()
-    srv = ThreadingHTTPServer(("0.0.0.0", args.port), Handler)
-    print(f"LED wall page on http://0.0.0.0:{args.port}/", flush=True)
+    srv = Server(("::", args.port), Handler)
+    print(f"LED wall page on port {args.port}", flush=True)
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
