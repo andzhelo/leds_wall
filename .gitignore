@@ -8,3 +8,4 @@ venv/
 # local editor/agent state
 .claude/settings.local.json
 *.swp
+.led_args/

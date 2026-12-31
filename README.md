@@ -300,6 +300,30 @@ Everything that goes through `wall.py` picks the new offsets up.
 
 ---
 
+## One page to run them all
+
+`wall_web.py` runs on the Pi and serves a phone page at `http://mirror-pi.local/`
+listing every program above with its variations: the Christmas scene with or
+without Santa, the mirrors, the eye, the games, the piano songs, all the
+`niji.py` effects with a text box for the scroller. Tap one and it takes over
+the wall; **Stop** turns the wall off. The brightness slider sets WLED's master
+brightness, so it applies to whatever is running.
+
+Each program runs as an instance of the `led@.service` systemd template
+(`led@snake` runs `snake.py`), and starting one stops the others, since only one
+can own the panel, the camera and the gamepad. The page needs passwordless
+`sudo systemctl` for the service user.
+
+```bash
+sudo cp led@.service wall-web.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now wall-web
+```
+
+`python3 wall_web.py --fake` serves the page on a laptop without systemd.
+
+---
+
 ## Layout
 
 ```
@@ -317,6 +341,10 @@ block_game.py         falling-blocks stacker    }
 snake.py              snake                     }
 space_invaders.py     space invaders            }
 camera_breakout.py    camera as the paddle      }
+
+wall_web.py           phone page: start/stop    } everything
+led@.service          one unit per program      }
+wall-web.service      runs the page at boot     }
 ```
 
 `niji.py` predates `wall.py` and still carries its own DDP sender; the games and

@@ -17,7 +17,9 @@ User=andzhelo
 # video = camera (mirror/eye/piano), input = gamepad (snake/block_game), audio = piano sound
 SupplementaryGroups=video input audio
 WorkingDirectory=/home/andzhelo/mirror-poc
-ExecStart=/home/andzhelo/mirror-poc/venv/bin/python /home/andzhelo/mirror-poc/%i.py
+# wall_web.py --launch execs %i.py, adding any options the web page saved for it
+# in .led_args/%i.json (none saved = plain %i.py, same as before)
+ExecStart=/home/andzhelo/mirror-poc/venv/bin/python /home/andzhelo/mirror-poc/wall_web.py --launch %i
 Environment=PYTHONUNBUFFERED=1 SDL_AUDIODRIVER=alsa
 Restart=on-failure
 RestartSec=3
